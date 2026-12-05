@@ -1,0 +1,38 @@
+@startuml
+
+title Діаграма компонентів\nСистема онлайн-замовлення їжі
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam component {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+skinparam database {
+  BackgroundColor #FFF4D6
+  BorderColor #333333
+}
+
+component "Web Client" as Web
+component "Backend API" as API
+database "Database" as DB
+component "Payment Service" as Pay
+component "Notification Service" as Notif
+
+interface "REST API" as IRest
+interface "SQL" as ISql
+interface "IPayment" as IPay
+interface "INotification" as INotif
+
+IRest -- API
+ISql -- DB
+IPay -- Pay
+INotif -- Notif
+
+Web ..> IRest : HTTPS / JSON\n(меню, кошик, замовлення)
+API ..> ISql : збереження і читання\nзамовлень, меню, користувачів
+API ..> IPay : processPayment()\n(процес оплати)
+API ..> INotif : sendNotification()\n(email / SMS)
+Pay ..> IRest : webhook:\n(статус оплати)
+
+@enduml
