@@ -103,3 +103,35 @@ LibraryCard: cardNumber, expiryDate; isValid()
 5. Надсилання листа з підтвердженням
 
 6. Кінець
+
+Завдання 5. Діаграма компонентів «Система онлайн-замовлення їжі».
+
+Код діаграми: task_5
+
+Зображення діаграми: diagram_task_5.png
+
+Компоненти: Web Client, Backend API, Database, Payment Service, Notification Service.
+
+Позначення: прямокутник - компонент, кружечок - інтерфейс, пунктирна стрілка - виклик.
+
+Інтерфейси:
+
+REST API - надає Backend API
+
+SQL - надає Database
+
+IPayment - надає Payment Service
+
+INotification - надає Notification Service
+
+Залежності (хто кого викликає):
+
+Web Client -> Backend API через REST API (HTTPS / JSON: меню, кошик, замовлення)
+
+Backend API -> Database через SQL (збереження і читання замовлень, меню, користувачів)
+
+Backend API -> Payment Service через IPayment (processPayment - оплата замовлення)
+
+Backend API -> Notification Service через INotification (sendNotification - email / SMS клієнту)
+
+Payment Service -> Backend API через REST API (webhook зі статусом оплати)
