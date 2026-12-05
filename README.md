@@ -135,3 +135,102 @@ Backend API -> Payment Service через IPayment (processPayment - оплат�
 Backend API -> Notification Service через INotification (sendNotification - email / SMS клієнту)
 
 Payment Service -> Backend API через REST API (webhook зі статусом оплати)
+
+
+Завдання 6. Проєкт з трьох діаграм «Онлайн-магазин».
+
+Код діаграм: task_6_use_case, task_6_class, task_6_sequence
+
+Зображення діаграм: diagram_task_6_use_case.png, diagram_task_6_class.png, diagram_task_6_sequence.png
+
+1. Use Case Diagram - взаємодія користувача з системою.
+
+Актори: Покупець, Адміністратор, Платіжна система.
+
+Варіанти використання: вхід у систему, перегляд каталогу, додавання товару в кошик, оформлення замовлення, оплата замовлення, перевірка картки, застосування промокоду, керування товарами.
+
+`<<include>>` Оформлення замовлення -> Оплата замовлення (оформлення замовлення завжди містить оплату)
+
+`<<include>>` Оплата замовлення -> Перевірка картки (оплата завжди містить перевірку картки)
+
+`<<extend>>` Оформлення замовлення -> Застосування промокоду (лише якщо є промокод)
+
+2. Class Diagram - основні сутності.
+
+Класи: Customer, Cart, Product, Order, OrderItem, Payment, інтерфейс PaymentGateway.
+
+Атрибути і методи:
+
+Customer: customerId, name, email; addToCart(), placeOrder()
+
+Cart: cartId, totalPrice; addItem(), getTotal()
+
+Product: productId, name, price; getPrice()
+
+Order: orderId, createdAt, status; calculateTotal(), pay(), updateStatus()
+
+OrderItem: quantity, price; getSubtotal()
+
+Payment: paymentId, amount, status; process()
+
+PaymentGateway: charge()
+
+Зв'язки:
+
+`composition` Customer -> Cart, 1 (кошик не існує без покупця)
+
+`aggregation` Cart -> Product, 0..* (кошик містить товари, але товари існують і без кошика)
+
+`association` Customer -> Order, 0..* (покупець оформлює замовлення)
+
+`composition` Order -> OrderItem, 1..* (позиції замовлення не існують без самого замовлення)
+
+`association` OrderItem -> Product, 1 (кожна позиція посилається на один товар)
+
+`association` Order -> Payment, 0..1 (замовлення оплачується один раз або ще не оплачене)
+
+`dependency` Payment -> PaymentGateway (оплата використовує платіжну систему для списання коштів)
+
+3. Sequence Diagram - процес оплати.
+
+Об'єкти: Покупець, :Order, :Payment, PaymentGateway (платіжна система).
+
+Позначення: суцільна стрілка - виклик, пунктирна стрілка - зворотна відповідь, рамка alt - розгалуження (виконується лише одна з гілок).
+
+Послідовність:
+
+1. Покупець -> Order: pay(cardNumber) - покупець запускає оплату замовлення
+
+2. Order -> Order: calculateTotal() - замовлення рахує загальну суму
+
+3. Order -> Payment: new Payment(amount) - створюється об'єкт оплати на цю суму
+
+4. Order -> Payment: process(cardNumber) - замовлення передає дані картки на оплату
+
+5. Payment -> PaymentGateway: charge(cardNumber, amount) - запит до платіжної системи на списання коштів
+
+Якщо оплату підтверджено (alt):
+
+6. PaymentGateway -> Payment: true - платіжна система підтверджує транзакцію
+
+7. Payment -> Order: true - оплата пройшла успішно
+
+8. Order -> Order: updateStatus("PAID") - замовлення отримує статус «оплачено»
+
+9. Order -> Покупець: «Оплата успішна»
+
+Якщо оплату відхилено (alt):
+
+10. PaymentGateway -> Payment: false - платіжна система відхиляє транзакцію
+
+11. Payment -> Order: false - оплата не пройшла
+
+12. Order -> Покупець: «Оплату відхилено»
+
+Як діаграми пов'язані між собою:
+
+Варіанти використання з Use Case реалізуються методами класів: «Додавання товару в кошик» - Customer.addToCart(), «Оформлення замовлення» - Customer.placeOrder(), «Оплата замовлення» - Order.pay().
+
+Учасники Sequence Diagram (Order, Payment, PaymentGateway) - це об'єкти класів з Class Diagram, а повідомлення між ними - це їхні методи.
+
+Актор «Платіжна система» з Use Case - це інтерфейс PaymentGateway у Class Diagram і учасник у Sequence Diagram.
