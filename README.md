@@ -53,3 +53,27 @@ LibraryCard: cardNumber, expiryDate; isValid()
 `association` Librarian -> Loan, 0..* (бібліотекар реєструє видачі)
 
 `composition` Reader -> LibraryCard, 1 (читацький квиток не існує без читача)
+
+Завдання 3. Діаграма послідовностей «Користувач оформлює замовлення в онлайн-магазині».
+
+Код діаграми: task_3
+
+Зображення діаграми: diagram_task_3.png
+
+Об'єкти: User, WebApp, OrderService, PaymentService, EmailService.
+
+Послідовність:
+
+1. User -> WebApp: selectProduct() — користувач вибирає товар, WebApp відповідає, що товар додано до кошика
+
+2. User -> WebApp: checkout() — користувач оформлює замовлення
+
+3. WebApp -> OrderService: createOrder() — система створює замовлення і повертає orderId
+
+4. WebApp -> PaymentService: processPayment() — сервіс оплати підтверджує транзакцію
+
+5. WebApp -> OrderService: confirmOrder() — замовлення підтверджується
+
+6. OrderService -> EmailService: sendConfirmation() — система надсилає email з підтвердженням
+
+7. WebApp -> User: «Замовлення оформлено»
