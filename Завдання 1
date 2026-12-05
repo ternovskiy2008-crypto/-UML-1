@@ -1,0 +1,47 @@
+@startuml
+title Діаграма варіантів використання\nСистема бронювання квитків у кінотеатрі
+
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+skinparam rectangle {
+  BorderColor #333333
+}
+actor "Клієнт" as Client
+actor "Адміністратор" as Admin
+actor "Платіжна система" as PaySys
+
+rectangle "Система бронювання квитків у кінотеатрі" {
+  usecase "Вхід у систему" as UC_Login
+  usecase "Перегляд сеансів" as UC_View
+  usecase "Бронювання квитка" as UC_Book
+  usecase "Вибір місця" as UC_Seat
+  usecase "Оплата квитка" as UC_Pay
+  usecase "Перевірка картки" as UC_Card
+  usecase "Застосування знижки" as UC_Discount
+  usecase "Скасування бронювання" as UC_Cancel
+  usecase "Повернення коштів" as UC_Refund
+  usecase "Керування сеансами" as UC_Manage
+}
+
+Client -- UC_Login
+Client -- UC_View
+Client -- UC_Book
+Client -- UC_Pay
+Client -- UC_Cancel
+
+Admin -- UC_Login
+Admin -- UC_Manage
+
+UC_Card -- PaySys
+UC_Refund -- PaySys
+
+UC_Book ..> UC_Seat : <<include>>
+UC_Pay ..> UC_Card : <<include>>
+
+UC_Pay <.. UC_Discount : <<extend>>
+UC_Cancel <.. UC_Refund : <<extend>>
+@enduml
