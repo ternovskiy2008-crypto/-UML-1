@@ -1,0 +1,65 @@
+@startuml
+
+title Діаграма класів\nСистема керування бібліотекою
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+
+class Book {
+  - isbn : String
+  - title : String
+  - available : boolean
+  + isAvailable() : boolean
+  + setAvailable(value : boolean) : void
+}
+
+class Reader {
+  - readerId : int
+  - name : String
+  - phone : String
+  + borrowBook(book : Book) : Loan
+  + returnBook(loan : Loan) : void
+}
+
+class Loan {
+  - loanId : int
+  - issueDate : Date
+  - dueDate : Date
+  + close() : void
+  + isOverdue() : boolean
+}
+
+class Librarian {
+  - employeeId : int
+  - name : String
+  + addBook(book : Book) : void
+  + removeBook(book : Book) : void
+}
+
+class LibraryCard {
+  - cardNumber : String
+  - expiryDate : Date
+  + isValid() : boolean
+}
+
+Reader "1" -- "1..*" Loan : оформлює >
+
+Book "1" -- "1..*" Loan : видається >
+
+Librarian "1" o-- "0..*" Book : керує каталогом >
+
+Librarian "1" -- "0..*" Loan : реєструє >
+
+Reader "1" *-- "1" LibraryCard : має >
+
+legend right
+  <b>Типи зв'язків</b>
+  ——  асоціація (association)
+  ◇——  агрегація (aggregation)
+  ◆——  композиція (composition)
+endlegend
+@enduml
