@@ -1,0 +1,50 @@
+@startuml
+
+title Діаграма послідовностей\nКористувач оформлює замовлення в онлайн-магазині
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+autonumber
+
+actor User
+participant WebApp
+participant OrderService
+participant PaymentService
+participant EmailService
+
+User -> WebApp : selectProduct(productId)
+activate WebApp
+WebApp --> User : товар додано до кошика
+deactivate WebApp
+
+User -> WebApp : checkout()
+activate WebApp
+WebApp -> OrderService : createOrder(userId, items)
+activate OrderService
+OrderService --> WebApp : orderId
+deactivate OrderService
+
+WebApp -> PaymentService : processPayment(orderId, amount)
+activate PaymentService
+PaymentService --> WebApp : transactionConfirmed
+deactivate PaymentService
+
+WebApp -> OrderService : confirmOrder(orderId)
+activate OrderService
+
+OrderService -> EmailService : sendConfirmation(email, orderId)
+activate EmailService
+EmailService --> OrderService : emailSent
+deactivate EmailService
+
+OrderService --> WebApp : status = PAID
+deactivate OrderService
+
+WebApp --> User : "Замовлення оформлено"
+deactivate WebApp
+
+@enduml
