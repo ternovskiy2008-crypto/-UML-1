@@ -1,0 +1,28 @@
+@startuml
+
+title Діаграма діяльності\nРеєстрація користувача у вебсистемі
+
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #333333
+}
+
+start
+
+:Відкриття форми реєстрації;
+
+repeat
+  :Введення даних користувача;
+  :Перевірка валідності даних;
+backward :Повідомлення про помилку;
+repeat while (Дані коректні?) is (ні) not (так)
+
+:Створення облікового запису;
+:Надсилання листа з підтвердженням;
+
+stop
+
+@enduml
