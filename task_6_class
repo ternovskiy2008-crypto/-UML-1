@@ -1,0 +1,68 @@
+@startuml
+
+title Онлайн-магазин: основні сутності
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+
+class Customer {
+  - customerId : int
+  - name : String
+  - email : String
+  + addToCart(product : Product, qty : int) : void
+  + placeOrder() : Order
+}
+
+class Cart {
+  - cartId : int
+  - totalPrice : double
+  + addItem(product : Product, qty : int) : void
+  + getTotal() : double
+}
+
+class Product {
+  - productId : int
+  - name : String
+  - price : double
+  + getPrice() : double
+}
+
+class Order {
+  - orderId : int
+  - createdAt : Date
+  - status : String
+  + calculateTotal() : double
+  + pay(cardNumber : String) : boolean
+  + updateStatus(status : String) : void
+}
+
+class OrderItem {
+  - quantity : int
+  - price : double
+  + getSubtotal() : double
+}
+
+class Payment {
+  - paymentId : int
+  - amount : double
+  - status : String
+  + process(cardNumber : String) : boolean
+}
+
+interface PaymentGateway {
+  + charge(cardNumber : String, amount : double) : boolean
+}
+
+Customer "1" *-- "1" Cart : має >
+Cart "1" o-- "0..*" Product : містить >
+Customer "1" -- "0..*" Order : оформлює >
+Order "1" *-- "1..*" OrderItem : складається з >
+OrderItem "0..*" --> "1" Product : посилається на >
+Order "1" -- "0..1" Payment : оплачується >
+Payment ..> PaymentGateway : використовує >
+
+@enduml
