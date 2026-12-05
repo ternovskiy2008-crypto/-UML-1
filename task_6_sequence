@@ -1,0 +1,45 @@
+@startuml
+
+title Онлайн-магазин: процес оплати
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+autonumber
+
+actor "Покупець" as Customer
+participant "Order" as Order
+participant "Payment" as Payment
+participant "PaymentGateway" as Gateway
+
+Customer -> Order : pay(cardNumber)
+activate Order
+
+Order -> Order : calculateTotal()
+
+Order -> Payment : new Payment(amount)
+activate Payment
+Order -> Payment : process(cardNumber)
+
+Payment -> Gateway : charge(cardNumber, amount)
+activate Gateway
+
+alt оплату підтверджено
+  Gateway --> Payment : true
+  Payment --> Order : true
+  Order -> Order : updateStatus("PAID")
+  Order --> Customer : "Оплата успішна"
+else оплату відхилено
+  Gateway --> Payment : false
+  Payment --> Order : false
+  Order --> Customer : "Оплату відхилено"
+end
+
+deactivate Gateway
+deactivate Payment
+deactivate Order
+
+@enduml
