@@ -1,0 +1,41 @@
+@startuml
+
+title Онлайн-магазин: взаємодія користувача з системою.
+
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #DCEBFF
+  BorderColor #333333
+}
+
+actor "Покупець" as Customer
+actor "Адміністратор" as Admin
+actor "Платіжна система" as Gateway
+
+rectangle "Онлайн-магазин" {
+  usecase "Вхід у систему" as UC_Login
+  usecase "Перегляд каталогу" as UC_Catalog
+  usecase "Додавання товару\nв кошик" as UC_Cart
+  usecase "Оформлення замовлення" as UC_Order
+  usecase "Оплата замовлення" as UC_Pay
+  usecase "Перевірка картки" as UC_Card
+  usecase "Застосування промокоду" as UC_Promo
+  usecase "Керування товарами" as UC_Manage
+}
+
+Customer -- UC_Login
+Customer -- UC_Catalog
+Customer -- UC_Cart
+Customer -- UC_Order
+
+Admin -- UC_Login
+Admin -- UC_Manage
+
+UC_Card -- Gateway
+
+UC_Order ..> UC_Pay : <<include>>
+UC_Pay ..> UC_Card : <<include>>
+UC_Order <.. UC_Promo : <<extend>>
+
+@enduml
