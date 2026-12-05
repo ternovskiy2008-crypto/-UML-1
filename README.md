@@ -21,3 +21,35 @@
 `<<extend>>`  Оплата квитка  -> Застосування знижки (лише якщо у клієнта є промокод / знижка)
 
 `<<extend>>`  Скасування бронювання  -> Повернення коштів  (лише якщо квиток уже було оплачено)
+
+Завдання 2. Діаграма класів «Система керування бібліотекою».
+
+Код діаграми: task_2
+
+Зображення діаграми: diagram_task_2.png
+
+Класи: Book, Reader, Loan, Librarian, LibraryCard.
+
+Атрибути і методи:
+
+Book: isbn, title, available; isAvailable(), setAvailable()
+
+Reader: readerId, name, phone; borrowBook(), returnBook()
+
+Loan: loanId, issueDate, dueDate; close(), isOverdue()
+
+Librarian: employeeId, name; addBook(), removeBook()
+
+LibraryCard: cardNumber, expiryDate; isValid()
+
+Зв'язки:
+
+`association` Reader -> Loan, 1..* (читач оформлює видачі)
+
+`association` Book -> Loan, 1..* (книга видається багато разів)
+
+`aggregation` Librarian -> Book, 0..* (бібліотекар керує каталогом, книги існують і без нього)
+
+`association` Librarian -> Loan, 0..* (бібліотекар реєструє видачі)
+
+`composition` Reader -> LibraryCard, 1 (читацький квиток не існує без читача)
